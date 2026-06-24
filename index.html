@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Digital Clock with Animated Day Views</title>
+
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Poppins, sans-serif;
+  }
+
+  body {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: background 1.5s ease-in-out;
+    overflow: hidden;
+  }
+
+  /* ---------- COMMON CLOCK STYLING ---------- */
+  .clock-box {
+    text-align: center;
+    padding: 25px 40px;
+    border-radius: 20px;
+    background: rgba(0,0,0,0.25);
+    backdrop-filter: blur(10px);
+    color: white;
+  }
+
+  .time {
+    font-size: 3.5rem;
+    margin-bottom: 10px;
+  }
+
+  .date, .day {
+    font-size: 1.2rem;
+    opacity: 0.9;
+  }
+
+  .greeting {
+    margin-top: 15px;
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+
+  /* ---------- BACKGROUND THEMES ---------- */
+
+  /* 🌅 MORNING */
+  .morning {
+    background: linear-gradient(#ffcf71, #f7a64a);
+  }
+
+  /* ☀️ NOON */
+  .noon {
+    background: linear-gradient(#4facfe, #00f2fe);
+  }
+
+  /* 🌇 EVENING */
+  .evening {
+    background: linear-gradient(#f7971e, #ffd200);
+  }
+
+  /* 🌙 NIGHT */
+  .night {
+    background: radial-gradient(circle at top, #0d1b3d, #000);
+  }
+
+  /* ---------- ANIMATED SUN ---------- */
+  .sun {
+    position: absolute;
+    width: 140px;
+    height: 140px;
+    background: radial-gradient(circle, #fff7a1, #ffcc33);
+    border-radius: 50%;
+    animation: floatSun 6s ease-in-out infinite alternate;
+    opacity: 0.8;
+  }
+
+  @keyframes floatSun {
+    from { transform: translateY(20px); }
+    to   { transform: translateY(-20px); }
+  }
+
+  /* ---------- ANIMATED STARS ---------- */
+  .stars {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: url('https://i.imgur.com/5KXKx7b.png');
+    background-size: cover;
+    animation: twinkle 4s infinite alternate;
+    opacity: 0.6;
+  }
+
+  @keyframes twinkle {
+    from { opacity: 0.4; }
+    to   { opacity: 0.9; }
+  }
+</style>
+</head>
+
+<body id="body">
+  <div id="sky"></div>
+
+  <div class="clock-box">
+    <div class="time" id="time">--:--:--</div>
+    <div class="day" id="day">------</div>
+    <div class="date" id="date">-- --- ----</div>
+    <div class="greeting" id="greeting">Hello</div>
+  </div>
+
+<script>
+function updateClock() {
+  const now = new Date();
+
+  let h = now.getHours();
+  let m = now.getMinutes();
+  let s = now.getSeconds();
+
+  const padded = n => String(n).padStart(2, "0");
+  document.getElementById("time").textContent =
+    `${padded(h)}:${padded(m)}:${padded(s)}`;
+
+  const days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+  document.getElementById("day").textContent = days[now.getDay()];
+  document.getElementById("date").textContent =
+    `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+
+  /* ---------- GREETING + BACKGROUND LOGIC ---------- */
+  const body = document.getElementById("body");
+  const sky = document.getElementById("sky");
+
+  sky.innerHTML = ""; // clear previous animations
+
+  if (h >= 5 && h < 12) {
+    document.getElementById("greeting").textContent = "Good Morning";
+    body.className = "morning";
+
+    let sun = document.createElement("div");
+    sun.className = "sun";
+    sun.style.top = "20%";
+    sun.style.left = "60%";
+    sky.appendChild(sun);
+
+  } else if (h >= 12 && h < 17) {
+    document.getElementById("greeting").textContent = "Good Afternoon";
+    body.className = "noon";
+
+    let sun = document.createElement("div");
+    sun.className = "sun";
+    sun.style.top = "10%";
+    sun.style.left = "50%";
+    sky.appendChild(sun);
+
+  } else if (h >= 17 && h < 20) {
+    document.getElementById("greeting").textContent = "Good Evening";
+    body.className = "evening";
+
+    let sun = document.createElement("div");
+    sun.className = "sun";
+    sun.style.top = "30%";
+    sun.style.left = "40%";
+    sun.style.filter = "blur(2px)";
+    sky.appendChild(sun);
+
+  } else {
+    document.getElementById("greeting").textContent = "Good Night";
+    body.className = "night";
+
+    let stars = document.createElement("div");
+    stars.className = "stars";
+    sky.appendChild(stars);
+  }
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+</script>
+
+</body>
+</html>
